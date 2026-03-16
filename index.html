@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>LinkedIntel — History</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Segoe UI',Arial,sans-serif;background:#f0f4f8;color:#333}
+    header{background:#0077B5;color:#fff;padding:16px 32px}
+    header h1{font-size:20px;font-weight:700}
+    header p{font-size:12px;opacity:.75;margin-top:3px}
+    nav{background:#005f91;padding:0 32px;display:flex}
+    nav a{color:#cce5ff;text-decoration:none;font-size:13px;padding:10px 18px;display:block;border-bottom:3px solid transparent}
+    nav a:hover{color:#fff;background:rgba(255,255,255,.08)}
+    nav a.active{color:#fff;border-bottom-color:#fff;font-weight:600}
+    .container{max-width:1200px;margin:24px auto;padding:0 20px}
+    .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:22px}
+    .card{background:#fff;border-radius:10px;padding:16px 20px;box-shadow:0 2px 8px rgba(0,0,0,.06);border-top:4px solid #0077B5}
+    .card.g{border-color:#4CAF50}.card.o{border-color:#FF9800}.card.r{border-color:#f44336}
+    .card-val{font-size:30px;font-weight:700;color:#222}
+    .card-lbl{font-size:12px;color:#888;margin-top:4px}
+    .filters{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
+    .filters select, .filters input{padding:7px 12px;border:1px solid #ddd;border-radius:6px;font-size:13px;outline:none}
+    .filters select:focus, .filters input:focus{border-color:#0077B5}
+    .tbl-box{background:#fff;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.06);overflow:hidden;margin-bottom:24px}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    thead tr{background:#f5f7fb}
+    th{padding:10px 14px;text-align:left;font-weight:600;color:#555;border-bottom:2px solid #eee;white-space:nowrap}
+    td{padding:9px 14px;border-bottom:1px solid #f2f2f2;vertical-align:middle}
+    tr:hover td{background:#fafbfc}
+    td a{color:#0077B5;text-decoration:none;font-size:12px}
+    td a:hover{text-decoration:underline}
+    .badge{display:inline-block;padding:2px 9px;border-radius:12px;font-size:11px;font-weight:600}
+    .badge.applied{background:#e8f5e9;color:#2e7d32}
+    .badge.skipped{background:#fff3e0;color:#e65100}
+    .badge.failed{background:#ffebee;color:#c62828}
+    .score-num{font-weight:600;font-size:12px}
+    .empty{text-align:center;padding:40px;color:#ccc}
+    footer{text-align:center;padding:20px;color:#bbb;font-size:11px}
+  </style>
+</head>
+<body>
+<header>
+  <h1>🚀 LinkedIntel</h1>
+  <p>Smart LinkedIn Auto-Applier · by Rishabh Jain (rishabhsj)</p>
+</header>
+<nav>
+  <a href="/" class="active">History</a>
+  <a href="/analytics">Analytics</a>
+</nav>
+
+<div class="container">
+
+  <div class="cards">
+    <div class="card g">
+      <div class="card-val">{{ stats.by_status.get('applied', 0) }}</div>
+      <div class="card-lbl">Total Applied</div>
+    </div>
+    <div class="card o">
+      <div class="card-val">{{ stats.by_status.get('skipped', 0) }}</div>
+      <div class="card-lbl">Skipped</div>
+    </div>
+    <div class="card r">
+      <div class="card-val">{{ stats.by_status.get('failed', 0) }}</div>
+      <div class="card-lbl">Failed</div>
+    </div>
+    <div class="card">
+      <div class="card-val">{{ stats.total }}</div>
+      <div class="card-lbl">All-Time Total</div>
+    </div>
+    {% if stats.avg_ai_score %}
+    <div class="card" style="border-color:#9C27B0">
+      <div class="card-val" style="font-size:24px">{{ stats.avg_ai_score }}<span style="font-size:14px;color:#888">/100</span></div>
+      <div class="card-lbl">Avg AI Score</div>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="filters">
+    <label style="font-size:13px;font-weight:600;color:#555">Filter:</label>
+    <select id="status-filter" onchange="filterTable()">
+      <option value="">All Statuses</option>
+      <option value="applied">Applied</option>
+      <option value="skipped">Skipped</option>
+      <option value="failed">Failed</option>
+    </select>
+    <input type="text" id="search-input" placeholder="Search title or company…" oninput="filterTable()" style="min-width:220px"/>
+  </div>
+
+  <div class="tbl-box">
+    <table id="main-table">
+      <thead><tr>
+        <th>#</th>
+        <th>Job Title</th>
+        <th>Company</th>
+        <th>Location</th>
+        <th>Date Applied</th>
+        <th>Status</th>
+        <th>AI Score</th>
+        <th>Salary Info</th>
+        <th>Link</th>
+      </tr></thead>
+      <tbody>
+        {% for app in applications %}
+        <tr data-status="{{ app.status }}" data-title="{{ app.job_title|lower }}" data-company="{{ app.company|lower }}">
+          <td style="color:#bbb;font-size:11px">{{ loop.index }}</td>
+          <td><strong>{{ app.job_title or '—' }}</strong></td>
+          <td>{{ app.company or '—' }}</td>
+          <td style="color:#777;font-size:12px">{{ app.location or '—' }}</td>
+          <td style="color:#999;font-size:11px">{{ (app.date_applied or '')[:16] }}</td>
+          <td><span class="badge {{ app.status }}">{{ app.status }}</span></td>
+          <td>
+            {% if app.ai_match_score is not none %}
+              {% set sc = app.ai_match_score %}
+              {% set col = '#4CAF50' if sc >= 70 else ('#FF9800' if sc >= 50 else '#f44336') %}
+              <span class="score-num" style="color:{{ col }}">{{ sc }}/100</span>
+            {% else %}
+              <span style="color:#ddd">—</span>
+            {% endif %}
+          </td>
+          <td style="color:#888;font-size:11px">{{ app.salary_info or '—' }}</td>
+          <td>
+            {% if app.job_url %}
+              <a href="{{ app.job_url }}" target="_blank">View ↗</a>
+            {% else %}—{% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9" class="empty">No applications recorded yet. Run the bot to get started!</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</div>
+<footer>
+  LinkedIntel by <a href="https://github.com/rishabhsj" style="color:#0077B5">Rishabh Jain</a> ·
+  Fork of <a href="https://github.com/GodsScion/Auto_job_applier_linkedIn" style="color:#0077B5">GodsScion/Auto_job_applier_linkedIn</a>
+</footer>
+
+<script>
+function filterTable(){
+  const statusVal = document.getElementById('status-filter').value.toLowerCase();
+  const searchVal = document.getElementById('search-input').value.toLowerCase();
+  document.querySelectorAll('#main-table tbody tr[data-status]').forEach(row=>{
+    const matchStatus = !statusVal || row.dataset.status === statusVal;
+    const matchSearch = !searchVal ||
+      row.dataset.title.includes(searchVal) ||
+      row.dataset.company.includes(searchVal);
+    row.style.display = (matchStatus && matchSearch) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>

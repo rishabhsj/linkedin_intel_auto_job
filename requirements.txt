@@ -1,0 +1,9 @@
+undetected-chromedriver
+selenium
+pyautogui
+setuptools
+openai
+flask
+flask-cors
+requests
+schedule

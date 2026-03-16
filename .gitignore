@@ -1,0 +1,23 @@
+# Credentials — NEVER commit these
+config/secrets.py
+
+# Application data
+applied_jobs.db
+*.csv
+
+# Resumes
+all resumes/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.env
+venv/
+.venv/
+
+# OS
+.DS_Store
+Thumbs.db
